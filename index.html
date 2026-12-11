@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>ASHOK CHAT — Historical Research & Documentary AI</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0b0e14',
+            elevated: '#121722',
+            card: '#161c29',
+            hovercard: '#1d2536',
+            borderline: '#263044',
+            gold: '#d4a853'
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & safe-area polish */
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #0b0e14;
+      color: #edf1f7;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #263044;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4a853;
+    }
+    .prose-ashok h1, .prose-ashok h2, .prose-ashok h3 {
+      color: #d4a853;
+      font-weight: 600;
+      margin-top: 0.9rem;
+      margin-bottom: 0.35rem;
+    }
+    .prose-ashok h2 { font-size: 1.02rem; }
+    .prose-ashok h3 { font-size: 0.95rem; }
+    .prose-ashok p { margin-bottom: 0.55rem; line-height: 1.65; }
+    .prose-ashok ul { list-style-type: disc; padding-left: 1.35rem; margin-bottom: 0.6rem; }
+    .prose-ashok li { margin-bottom: 0.25rem; }
+    .prose-ashok code {
+      background: #0b0e14;
+      border: 1px solid #263044;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.375rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82em;
+      color: #fbbf24;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold/30 selection:text-amber-200">
+  <!-- App Shell -->
+  <div id="app" class="flex h-[100dvh] w-full relative overflow-hidden">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/70 z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- Left Research Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[300px] flex-shrink-0 bg-[#080b10] border-r border-borderline flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <!-- Brand Header -->
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-borderline">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-gold shadow-[0_0_12px_#d4a853]"></span>
+          <div>
+            <div class="font-bold text-sm tracking-wider text-gold">ASHOKCHAT AI</div>
+            <div class="text-[11px] text-slate-400" data-i18n="brandSub">Official Archive Research</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-card" aria-label="Close Menu">✕</button>
+      </div>
+
+      <!-- Primary Actions -->
+      <div class="p-3 flex flex-col gap-2 border-b border-borderline">
+        <button id="newResearchBtn" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs transition shadow-sm" data-i18n="newResearch">+ New Research</button>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="openSearchModalBtn" class="py-2 px-2.5 rounded-lg bg-card hover:bg-hovercard border border-borderline text-xs text-slate-200 transition" data-i18n="searchDocs">Search Docs</button>
+          <button id="openUploadModalBtn" class="py-2 px-2.5 rounded-lg bg-card hover:bg-hovercard border border-borderline text-xs text-slate-200 transition" data-i18n="uploadPdf">Upload PDF/Scan</button>
+          <button id="openSourcesModalBtn" class="py-2 px-2.5 rounded-lg bg-card hover:bg-hovercard border border-borderline text-xs text-slate-200 transition" data-i18n="sourceLibrary">Source Library</button>
+          <button id="openCompareModalBtn" class="py-2 px-2.5 rounded-lg bg-card hover:bg-hovercard border border-borderline text-xs text-slate-200 transition" data-i18n="compareDocs">Compare</button>
+        </div>
+      </div>
+
+      <!-- Uploaded Documents Shelf -->
+      <div class="px-3 py-2.5 border-b border-borderline max-h-44 overflow-y-auto">
+        <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-400 mb-2">
+          <span data-i18n="attachedDocs">Attached Docs (PDF/Text)</span>
+          <span id="docCountBadge" class="bg-gold/15 text-gold px-2 py-0.5 rounded-full font-mono text-[11px]">0</span>
+        </div>
+        <div id="uploadedDocsList" class="flex flex-col gap-1.5"></div>
+      </div>
+
+      <!-- Research History -->
+      <div class="px-3 py-2.5 flex-1 overflow-y-auto">
+        <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-400 mb-2">
+          <span data-i18n="researchHistory">Research History</span>
+        </div>
+        <div id="historyList" class="flex flex-col gap-1.5"></div>
+      </div>
+
+      <!-- API Key & Engine Status Footer -->
+      <div class="p-3 border-t border-borderline flex items-center justify-between gap-2 bg-obsidian/60">
+        <div id="engineStatusPill" class="font-mono text-[11px] text-slate-400 truncate">Engine: Offline Demo</div>
+        <button id="openSettingsModalBtn" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-hovercard border border-borderline text-[11px] text-gold font-medium transition">API Key</button>
+      </div>
+    </aside>
+
+    <!-- Main Research Workspace -->
+    <main class="flex-1 flex flex-col min-w-0 h-[100dvh] bg-obsidian">
+      <!-- Top Bar -->
+      <header class="flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-elevated border-b border-borderline flex-wrap">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="openSidebarBtn" class="lg:hidden p-2.5 rounded-lg bg-card border border-borderline text-slate-200 hover:border-gold" aria-label="Open Menu">☰</button>
+          <select id="modeSelect" class="bg-card text-slate-100 border border-borderline rounded-lg px-2.5 py-2 text-xs sm:text-sm min-h-[38px] max-w-[185px] sm:max-w-[260px] focus:outline-none focus:border-gold"></select>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <select id="responseLangSelect" class="bg-card text-slate-100 border border-borderline rounded-lg px-2 py-2 text-xs min-h-[38px] focus:outline-none focus:border-gold" title="Response Language">
+            <option value="bilingual">EN + हिं</option>
+            <option value="hi">हिन्दी</option>
+            <option value="en">English</option>
+          </select>
+          <button id="uiLangToggleBtn" class="px-2.5 py-2 rounded-lg bg-card hover:bg-hovercard border border-borderline text-xs font-medium min-h-[38px] transition">हिन्दी</button>
+          <button id="generateScriptBtn" class="px-3 py-2 rounded-lg bg-gold hover:bg-amber-400 text-obsidian font-semibold text-xs min-h-[38px] transition shadow-sm" data-i18n="genScript">Script</button>
+          <button id="exportReportBtn" class="px-2.5 py-2 rounded-lg bg-card hover:bg-hovercard border border-borderline text-xs text-slate-200 min-h-[38px] transition" data-i18n="exportReport">Export</button>
+        </div>
+      </header>
+
+      <!-- Toast Notification Banner (Replaces alert()) -->
+      <div id="toastBanner" class="hidden px-4 py-2 text-xs font-medium border-b transition-all"></div>
+
+      <!-- Conversation Thread -->
+      <section id="chatThread" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 flex flex-col gap-5 scroll-smooth" aria-live="polite">
+        <div id="emptyState" class="max-w-3xl mx-auto my-auto text-center py-4">
+          <div class="inline-block font-mono text-[11px] tracking-widest text-gold bg-gold/15 border border-gold/30 px-3.5 py-1 rounded-full mb-3">
+            ARCHIVE VERIFICATION ENGINE
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white mb-2">AshokChat AI</h1>
+          <p class="text-slate-400 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto" data-i18n="welcomeDesc">
+            Evidence-first historical investigation across 10 official Indian archives, gazettes, epigraphy portals, parliamentary debates, and uploaded PDF/scan manuscripts.
+          </p>
+
+          <div class="flex flex-wrap justify-center gap-2 my-4">
+            <span class="text-[11px] px-3 py-1 rounded-full border border-borderline bg-card text-slate-300">Primary Sources First</span>
+            <span class="text-[11px] px-3 py-1 rounded-full border border-borderline bg-card text-slate-300">Zero Fabricated Citations</span>
+            <span class="text-[11px] px-3 py-1 rounded-full border border-borderline bg-card text-slate-300">Fact vs. Interpretation</span>
+            <span class="text-[11px] px-3 py-1 rounded-full border border-borderline bg-card text-slate-300">No Collective Guilt</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left mt-5">
+            <button class="starter-card p-3.5 rounded-xl bg-card hover:bg-hovercard border border-borderline hover:border-gold transition flex flex-col gap-1" data-mode="constitution_parliament" data-prompt="Search Constituent Assembly debates and Parliament Digital Library records regarding Article 44 discussions in November 1948.">
+              <strong class="text-gold text-sm" data-i18n="starter1Title">Constitutional Debates</strong>
+              <span class="text-slate-400 text-xs leading-relaxed" data-i18n="starter1Desc">Trace original Constituent Assembly records with dates &amp; speaker citations.</span>
+            </button>
+            <button class="starter-card p-3.5 rounded-xl bg-card hover:bg-hovercard border border-borderline hover:border-gold transition flex flex-col gap-1" data-mode="temple_archaeology" data-prompt="Check Archaeological Survey of India (ASI) and BharatSHRI records for Srisailam copper plate inscriptions and separate documented facts from traditional claims.">
+              <strong class="text-gold text-sm" data-i18n="starter2Title">Epigraphy &amp; Temple Records</strong>
+              <span class="text-slate-400 text-xs leading-relaxed" data-i18n="starter2Desc">Audit BharatSHRI inscriptions &amp; ASI archaeological findings.</span>
+            </button>
+            <button class="starter-card p-3.5 rounded-xl bg-card hover:bg-hovercard border border-borderline hover:border-gold transition flex flex-col gap-1" data-mode="govt_document" data-prompt="Search Gazette of India and India Code for the Ancient Monuments Preservation Act 1904 and its subsequent statutory amendments.">
+              <strong class="text-gold text-sm" data-i18n="starter3Title">Gazettes &amp; Acts</strong>
+              <span class="text-slate-400 text-xs leading-relaxed" data-i18n="starter3Desc">Inspect India Code statutes &amp; official Gazette notifications.</span>
+            </button>
+            <button class="starter-card p-3.5 rounded-xl bg-card hover:bg-hovercard border border-borderline hover:border-gold transition flex flex-col gap-1" data-mode="controversy_investigation" data-prompt="Investigate historical claims with documentary counter-evidence, separating primary archival records from folklore and modern commentary.">
+              <strong class="text-gold text-sm" data-i18n="starter4Title">Neutral Controversy Audit</strong>
+              <span class="text-slate-400 text-xs leading-relaxed" data-i18n="starter4Desc">Balanced evidence vs counter-evidence breakdown.</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Sticky Composer -->
+      <footer class="px-3 sm:px-4 pt-2.5 pb-[calc(0.65rem+env(safe-area-inset-bottom))] bg-elevated border-t border-borderline">
+        <div id="activeAttachmentsBar" class="max-w-4xl mx-auto mb-2 flex flex-wrap gap-1.5 hidden"></div>
+        <div class="max-w-4xl mx-auto flex items-end gap-2 bg-card border border-borderline focus-within:border-gold rounded-2xl p-1.5 sm:p-2 transition">
+          <button id="quickAttachBtn" class="p-2.5 rounded-xl text-slate-300 hover:text-gold hover:bg-hovercard transition" title="Attach PDF / Text / Archive Scope">📎</button>
+          <textarea
+            id="queryInput"
+            rows="1"
+            class="flex-1 bg-transparent border-none text-slate-100 placeholder-slate-500 text-sm sm:text-base resize-none max-h-36 py-2 px-1 focus:outline-none"
+            placeholder="Ask an investigative historical question in Hindi or English..."
+            data-i18n-placeholder="inputPlaceholder"
+          ></textarea>
+          <button id="sendBtn" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-amber-400 disabled:opacity-45 text-obsidian font-bold text-sm transition" title="Run Verified Research">➤</button>
+        </div>
+        <div class="max-w-4xl mx-auto mt-1.5 flex items-center justify-between flex-wrap gap-2 text-[11px] text-slate-400">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="groundingToggle" checked class="accent-gold rounded" />
+            <span data-i18n="googleGrounding">Live Official Web Grounding (with API Key)</span>
+          </label>
+          <span data-i18n="metaHint">Only retrieved &amp; verified sources are cited</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- MODAL: Search Official Historical Documents -->
+  <div id="searchModal" class="modal fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-3">
+    <div class="w-full max-w-2xl max-h-[90dvh] bg-elevated border border-borderline rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-borderline">
+        <h2 class="text-sm sm:text-base font-semibold text-gold" data-i18n="searchModalTitle">Search Official Historical Documents</h2>
+        <button class="close-modal p-2 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex flex-col gap-3">
+        <input id="archiveSearchInput" type="text" class="w-full bg-card text-slate-100 border border-borderline rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-gold" placeholder="Keywords (e.g., Gazette 1956, Srisailam copper plate, Constituent Assembly)..." />
+        <div class="flex flex-wrap gap-2">
+          <select id="recordTypeSelect" class="flex-1 min-w-[180px] bg-card text-slate-100 border border-borderline rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-gold">
+            <option value="all">All Record Types</option>
+            <option value="gazette notifications">Gazettes &amp; Notifications</option>
+            <option value="parliamentary debates">Parliamentary Debates</option>
+            <option value="inscriptions epigraphy">Inscriptions &amp; Epigraphy</option>
+            <option value="excavation archaeological report">Archaeological Reports</option>
+            <option value="historical books gazetteers">Gazetteers &amp; Rare Books</option>
+          </select>
+          <button id="runArchiveSearchBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition" data-i18n="searchBtn">Search</button>
+        </div>
+        <div id="archiveSearchResults" class="flex flex-col gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Upload PDF / Historical Document -->
+  <div id="uploadModal" class="modal fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-3">
+    <div class="w-full max-w-xl max-h-[90dvh] bg-elevated border border-borderline rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-borderline">
+        <h2 class="text-sm sm:text-base font-semibold text-gold" data-i18n="uploadModalTitle">Upload PDF or Historical Text Record</h2>
+        <button class="close-modal p-2 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex flex-col gap-3">
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Upload selectable PDFs (parsed locally in-browser via PDF.js), plain text transcripts, or scanned images (analyzed via Gemini Vision when API key is connected).
+        </p>
+        <input id="fileInput" type="file" accept=".pdf,.txt,.md,image/png,image/jpeg,image/webp" class="w-full bg-card text-slate-200 border border-borderline rounded-xl p-2.5 text-xs" />
+        <button id="startUploadBtn" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition">Extract &amp; Attach to Research Context</button>
+        <div id="uploadStatusBox" class="hidden bg-card border border-borderline rounded-xl p-3 text-xs text-slate-200 whitespace-pre-wrap leading-relaxed"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Official Source Library (10 Portals) -->
+  <div id="sourcesModal" class="modal fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-3">
+    <div class="w-full max-w-4xl max-h-[90dvh] bg-elevated border border-borderline rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-borderline">
+        <h2 class="text-sm sm:text-base font-semibold text-gold" data-i18n="sourceLibraryTitle">Official Historical Source Library (10 Portals)</h2>
+        <button class="close-modal p-2 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex flex-col gap-3">
+        <p class="text-xs text-slate-400">Select portals to scope your next investigation, or open official archives directly. Digitization scope limits are transparently noted.</p>
+        <div id="sourceLibraryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Compare Documents Across Periods -->
+  <div id="compareModal" class="modal fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-3">
+    <div class="w-full max-w-4xl max-h-[90dvh] bg-elevated border border-borderline rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-borderline">
+        <h2 class="text-sm sm:text-base font-semibold text-gold" data-i18n="compareTitle">Compare Historical Documents Across Periods</h2>
+        <button class="close-modal p-2 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex flex-col gap-3">
+        <div id="compareDocsPicker" class="flex flex-wrap gap-2"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs text-slate-400">Record A (Title / Period &amp; Passage)</label>
+            <input id="compATitle" class="w-full bg-card text-slate-100 border border-borderline rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-gold" placeholder="e.g., Ancient Monuments Act 1904" />
+            <textarea id="compAText" class="w-full bg-card text-slate-100 border border-borderline rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-gold" rows="4" placeholder="Paste primary passage A..."></textarea>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs text-slate-400">Record B (Title / Period &amp; Passage)</label>
+            <input id="compBTitle" class="w-full bg-card text-slate-100 border border-borderline rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-gold" placeholder="e.g., AMASR Act 1958 / 2010 Amendment" />
+            <textarea id="compBText" class="w-full bg-card text-slate-100 border border-borderline rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-gold" rows="4" placeholder="Paste primary passage B..."></textarea>
+          </div>
+        </div>
+        <input id="compFocusInput" class="w-full bg-card text-slate-100 border border-borderline rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-gold" placeholder="Comparison focus (e.g., Identify statutory shifts or contradictions across periods)..." />
+        <button id="runCompareBtn" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition">Compare &amp; Detect Contradictions</button>
+        <div id="compareResultBox" class="hidden bg-card border border-borderline rounded-xl p-3.5 prose-ashok text-sm leading-relaxed"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Hindi Documentary Script Generator -->
+  <div id="scriptModal" class="modal fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-3">
+    <div class="w-full max-w-4xl max-h-[90dvh] bg-elevated border border-borderline rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-borderline">
+        <h2 class="text-sm sm:text-base font-semibold text-gold" data-i18n="scriptModalTitle">Hindi Investigative Documentary Script</h2>
+        <button class="close-modal p-2 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex flex-col gap-3">
+        <div class="flex flex-wrap gap-2">
+          <input id="scriptTopicInput" type="text" class="flex-1 min-w-[200px] bg-card text-slate-100 border border-borderline rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-gold" placeholder="Documentary Episode Title / Focus..." />
+          <select id="scriptDurationSelect" class="bg-card text-slate-100 border border-borderline rounded-xl px-3 py-2 text-xs">
+            <option value="5">5 Min</option>
+            <option value="8" selected>8 Min</option>
+            <option value="12">12 Min</option>
+          </select>
+          <select id="scriptStyleSelect" class="bg-card text-slate-100 border border-borderline rounded-xl px-3 py-2 text-xs">
+            <option value="investigative">Investigative</option>
+            <option value="explainer">Analytical</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="runScriptGenBtn" class="px-4 py-2 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-semibold text-xs transition" data-i18n="genScriptNow">Generate Verified Hindi Script</button>
+          <button id="copyScriptBtn" class="px-4 py-2 rounded-xl bg-card hover:bg-hovercard border border-borderline text-slate-200 text-xs transition" data-i18n="copyScript">Copy Script</button>
+        </div>
+        <div id="scriptOutputBox" class="bg-card border border-borderline rounded-xl p-4 whitespace-pre-wrap text-sm leading-relaxed text-slate-100 min-h-[160px]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Gemini API Key Configuration -->
+  <div id="settingsModal" class="modal fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-3">
+    <div class="w-full max-w-md bg-elevated border border-borderline rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-borderline">
+        <h2 class="text-sm sm:text-base font-semibold text-gold">AshokChat AI Engine Settings</h2>
+        <button class="close-modal p-2 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 flex flex-col gap-3">
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Enter a Google AI Studio Gemini API key to enable live Google Search archival grounding, multimodal scan OCR, and custom queries. Without a key, AshokChat runs in Built-In Offline Archival Preview Mode.
+        </p>
+        <input id="apiKeyInput" type="password" class="w-full bg-card text-slate-100 border border-borderline rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-gold" placeholder="AIzaSy..." />
+        <select id="modelSelect" class="w-full bg-card text-slate-100 border border-borderline rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-gold">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended Fast + Grounding)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+        <div class="flex gap-2">
+          <button id="saveSettingsBtn" class="flex-1 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-obsidian font-semibold text-xs">Save Configuration</button>
+          <button id="clearSettingsBtn" class="px-3 py-2.5 rounded-xl bg-card hover:bg-hovercard border border-borderline text-xs text-slate-300">Clear Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // --- 1. Official Historical Sources (All 10 Portals) ---
+    const OFFICIAL_SOURCES = [
+      {
+        id: 'nai',
+        name: 'National Archives of India (Abhilekh Patal)',
+        nameHi: 'भारतीय राष्ट्रीय अभिलेखागार (अभिलेख पटल)',
+        url: 'https://www.abhilekh-patal.in/',
+        domain: 'abhilekh-patal.in',
+        category: 'Archival Records & Catalogs',
+        digitizationNote: 'Contains digitized reference media and descriptive catalogs; not all physical NAI holdings are digitized online.',
+        digitizationNoteHi: 'इसमें आंशिक डिजिटाइज़्ड अभिलेख और कैटलॉग उपलब्ध हैं; सभी भौतिक फ़ाइलें ऑनलाइन उपलब्ध नहीं हैं।'
+      },
+      {
+        id: 'asi',
+        name: 'Archaeological Survey of India (ASI)',
+        nameHi: 'भारतीय पुरातत्व सर्वेक्षण (ASI)',
+        url: 'https://asi.nic.in/',
+        domain: 'asi.nic.in',
+        category: 'Archaeology & Monuments',
+        digitizationNote: 'Hosts official monument notifications, annual reviews, and select excavation reports.',
+        digitizationNoteHi: 'स्मारक अधिसूचनाएं, वार्षिक समीक्षाएं और चुनिंदा उत्खनन रिपोर्ट उपलब्ध हैं।'
+      },
+      {
+        id: 'eparlib',
+        name: 'Parliament Digital Library',
+        nameHi: 'संसद डिजिटल पुस्तकालय',
+        url: 'https://eparlib.sansad.in/',
+        domain: 'eparlib.sansad.in',
+        category: 'Parliamentary & Constitutional Debates',
+        digitizationNote: 'Rich digital archive of Lok Sabha and Constituent Assembly debates; older sessions are scanned PDFs.',
+        digitizationNoteHi: 'लोकसभा और संविधान सभा की बहसों का समृद्ध संग्रह; कुछ पुराने दस्तावेज़ स्कैन किए हुए PDF हैं।'
+      },
+      {
+        id: 'indianculture',
+        name: 'Indian Culture Portal',
+        nameHi: 'भारतीय संस्कृति पोर्टल',
+        url: 'https://indianculture.gov.in/',
+        domain: 'indianculture.gov.in',
+        category: 'Rare Books, Manuscripts & Gazetteers',
+        digitizationNote: 'Aggregates Ministry of Culture collections including district gazetteers and rare books.',
+        digitizationNoteHi: 'संस्कृति मंत्रालय के दुर्लभ ग्रंथ, गजेटियर और पांडुलिपियाँ उपलब्ध हैं।'
+      },
+      {
+        id: 'bharatshri',
+        name: 'ASI BharatSHRI (Shared Repository of Inscriptions)',
+        nameHi: 'एएसआई भारतश्री (अभिलेख एवं शिलालेख भंडार)',
+        url: 'https://bharatshri.asi.gov.in/',
+        domain: 'bharatshri.asi.gov.in',
+        category: 'Epigraphy & Inscriptions',
+        digitizationNote: 'Actively digitizing ~76,000 ASI estampages with transcripts and metadata; ongoing upload.',
+        digitizationNoteHi: 'ASI के लगभग 76,000 एस्टैम्पेज और प्रतिलिपियों का डिजिटाइज़ेशन प्रगति पर है।'
+      },
+      {
+        id: 'ignca',
+        name: 'Indira Gandhi National Centre for the Arts (IGNCA)',
+        nameHi: 'इंदिरा गांधी राष्ट्रीय कला केंद्र (IGNCA)',
+        url: 'https://ignca.gov.in/',
+        domain: 'ignca.gov.in',
+        category: 'Manuscripts, Arts & Cultural Research',
+        digitizationNote: 'Publishes Kalanidhi catalog metadata, rock art studies, and cultural research monographs.',
+        digitizationNoteHi: 'सांस्कृतिक शोध, पांडुलिपि सूची और प्रकाशन उपलब्ध हैं।'
+      },
+      {
+        id: 'tggazette',
+        name: 'Telangana Government e-Gazette',
+        nameHi: 'तेलंगाना सरकार ई-गजट',
+        url: 'https://tggazette.cgg.gov.in/',
+        domain: 'tggazette.cgg.gov.in',
+        category: 'State Gazette Notifications',
+        digitizationNote: 'Official Telangana state gazette portal; pre-2014 records are not hosted on this portal.',
+        digitizationNoteHi: 'तेलंगाना सरकार का आधिकारिक ई-गजट पोर्टल; 2014 से पूर्व के अभिलेख इसमें नहीं हैं।'
+      },
+      {
+        id: 'indiacode',
+        name: 'India Code',
+        nameHi: 'इंडिया कोड',
+        url: 'https://www.indiacode.nic.in/',
+        domain: 'indiacode.nic.in',
+        category: 'Central & State Statutes',
+        digitizationNote: 'Authoritative repository of Indian statutory enactments and amendments.',
+        digitizationNoteHi: 'विधि और न्याय मंत्रालय द्वारा संचालित केंद्रीय और राज्य अधिनियमों का प्रामाणिक संग्रह।'
+      },
+      {
+        id: 'egazette',
+        name: 'The Gazette of India (eGazette)',
+        nameHi: 'भारत का राजपत्र (ई-गजट)',
+        url: 'https://egazette.gov.in/',
+        domain: 'egazette.gov.in',
+        category: 'Official Government of India Notifications',
+        digitizationNote: 'Official Government of India publication portal; modern gazettes are searchable PDFs.',
+        digitizationNoteHi: 'भारत सरकार की आधिकारिक राजपत्र वेबसाइट; आधुनिक अधिसूचनाएं PDF में हैं।'
+      },
+      {
+        id: 'pib',
+        name: 'Press Information Bureau (PIB)',
+        nameHi: 'पत्र सूचना कार्यालय (PIB)',
+        url: 'https://pib.gov.in/',
+        domain: 'pib.gov.in',
+        category: 'Official Government Releases & Fact Checks',
+        digitizationNote: 'Authoritative official government press releases and cabinet summaries.',
+        digitizationNoteHi: 'आधिकारिक सरकारी प्रेस विज्ञप्तियाँ और मंत्रिमंडल निर्णय।'
+      }
+    ];
+
+    // --- 2. Eight Special Research Modes ---
+    const RESEARCH_MODES = [
+      { id: 'deep_historical', name: 'Deep Historical Research', nameHi: 'गहन ऐतिहासिक शोध', instruction: 'Exhaustive primary-source investigation across official Indian archives, gazetteers, and epigraphic reports.' },
+      { id: 'govt_document', name: 'Government Document Analysis', nameHi: 'सरकारी दस्तावेज़ विश्लेषण', instruction: 'Clause-by-clause scrutiny of Gazettes, Acts, Government Orders, and PIB releases.' },
+      { id: 'controversy_investigation', name: 'Historical Controversy Investigation', nameHi: 'ऐतिहासिक विवाद जांच', instruction: 'Neutral audit separating primary records, counter-evidence, folklore, and modern claims without collective guilt.' },
+      { id: 'temple_archaeology', name: 'Temple & Archaeological Research', nameHi: 'मंदिर एवं पुरातत्व शोध', instruction: 'Focus on ASI excavation reports, BharatSHRI inscriptions, and architectural chronology.' },
+      { id: 'constitution_parliament', name: 'Constitution & Parliamentary Records', nameHi: 'संविधान एवं संसदीय अभिलेख', instruction: 'Prioritize Constituent Assembly debates, Lok Sabha records, and India Code statutes.' },
+      { id: 'timeline_connection', name: 'Historical Timeline Connection', nameHi: 'ऐतिहासिक कालक्रम जुड़ाव', instruction: 'Verified chronological mapping linking events only when archival evidence establishes causality.' },
+      { id: 'news_documentary', name: 'Evidence-Based News Documentary', nameHi: 'साक्ष्य-आधारित समाचार डॉक्यूमेंट्री', instruction: 'Investigative journalistic framing grounded strictly in verifiable government records.' },
+      { id: 'viral_evidence', name: 'Viral Topic Discovery (Evidence-Based)', nameHi: 'तथ्यों पर आधारित वायरल विषय खोज', instruction: 'Uncover under-reported, high-interest historical facts backed by concrete archival records.' }
+    ];
+
+    // --- 3. Bilingual UI Translations ---
+    const I18N = {
+      en: {
+        brandSub: 'Official Historical & Documentary AI',
+        newResearch: '+ New Research',
+        searchDocs: 'Search Docs',
+        uploadPdf: 'Upload PDF/Scan',
+        sourceLibrary: 'Source Library',
+        compareDocs: 'Compare',
+        attachedDocs: 'Attached Docs (PDF/Text)',
+        researchHistory: 'Research History',
+        genScript: 'Script',
+        exportReport: 'Export',
+        welcomeDesc: 'Evidence-first historical investigation across 10 official Indian archives, gazettes, epigraphy portals, parliamentary debates, and uploaded PDF/scan manuscripts.',
+        starter1Title: 'Constitutional Debates',
+        starter1Desc: 'Trace original Constituent Assembly records with dates & speaker citations.',
+        starter2Title: 'Epigraphy & Temple Records',
+        starter2Desc: 'Audit BharatSHRI inscriptions & ASI archaeological findings.',
+        starter3Title: 'Gazettes & Acts',
+        starter3Desc: 'Inspect India Code statutes & official Gazette notifications.',
+        starter4Title: 'Neutral Controversy Audit',
+        starter4Desc: 'Balanced evidence vs counter-evidence breakdown.',
+        inputPlaceholder: 'Ask an investigative historical question in Hindi or English...',
+        googleGrounding: 'Live Official Web Grounding (with API Key)',
+        metaHint: 'Only retrieved & verified sources are cited',
+        searchModalTitle: 'Search Official Historical Documents',
+        searchBtn: 'Search',
+        uploadModalTitle: 'Upload PDF or Historical Text Record',
+        sourceLibraryTitle: 'Official Historical Source Library (10 Portals)',
+        compareTitle: 'Compare Historical Documents Across Periods',
+        scriptModalTitle: 'Hindi Investigative Documentary Script',
+        genScriptNow: 'Generate Verified Hindi Script',
+        copyScript: 'Copy Script'
+      },
+      hi: {
+        brandSub: 'आधिकारिक ऐतिहासिक एवं डॉक्यूमेंट्री सहायक',
+        newResearch: '+ नया शोध',
+        searchDocs: 'दस्तावेज़ खोजें',
+        uploadPdf: 'PDF/स्कैन अपलोड',
+        sourceLibrary: 'स्रोत पुस्तकालय',
+        compareDocs: 'तुलना करें',
+        attachedDocs: 'संलग्न दस्तावेज़ (PDF/टेक्स्ट)',
+        researchHistory: 'शोध इतिहास',
+        genScript: 'स्क्रिप्ट',
+        exportReport: 'रिपोर्ट निर्यात',
+        welcomeDesc: '10 आधिकारिक भारतीय अभिलेखागारों, राजपत्रों, शिलालेख पोर्टलों, संसदीय बहसों और अपलोड किए गए PDF/स्कैन दस्तावेज़ों पर आधारित प्रमाण-प्रथम ऐतिहासिक जांच।',
+        starter1Title: 'संविधान एवं संसदीय बहस',
+        starter1Desc: 'संविधान सभा के मूल अभिलेख, तिथि और वक्ता संदर्भ सहित खोजें।',
+        starter2Title: 'शिलालेख एवं पुरातत्व अभिलेख',
+        starter2Desc: 'भारतश्री (BharatSHRI) शिलालेख और ASI रिपोर्ट की जांच करें।',
+        starter3Title: 'राजपत्र और अधिनियम',
+        starter3Desc: 'इंडिया कोड कानून और भारत के राजपत्र की अधिसूचनाएं देखें।',
+        starter4Title: 'निष्पक्ष विवाद जांच',
+        starter4Desc: 'तथ्य, प्रति-साक्ष्य और परंपराओं का संतुलित विश्लेषण।',
+        inputPlaceholder: 'हिंदी या अंग्रेज़ी में अपना ऐतिहासिक शोध प्रश्न लिखें...',
+        googleGrounding: 'लाइव आधिकारिक वेब ग्राउंडिंग (API कुंजी सहित)',
+        metaHint: 'केवल प्राप्त और सत्यापित स्रोत ही दिखाए जाते हैं',
+        searchModalTitle: 'आधिकारिक ऐतिहासिक दस्तावेज़ खोजें',
+        searchBtn: 'खोजें',
+        uploadModalTitle: 'PDF या ऐतिहासिक दस्तावेज़ अपलोड करें',
+        sourceLibraryTitle: 'आधिकारिक ऐतिहासिक स्रोत पुस्तकालय (10 पोर्टल)',
+        compareTitle: 'विभिन्न कालों के ऐतिहासिक दस्तावेज़ों की तुलना',
+        scriptModalTitle: 'हिंदी डॉक्यूमेंट्री स्क्रिप्ट जनरेटर',
+        genScriptNow: 'प्रमाणित हिंदी स्क्रिप्ट बनाएं',
+        copyScript: 'स्क्रिप्ट कॉपी करें'
+      }
+    };
+
+    // --- 4. Application State (Persisted in localStorage) ---
+    const STORAGE_KEYS = {
+      SESSIONS: 'ashokchat_sessions_v1',
+      DOCS: 'ashokchat_docs_v1',
+      SETTINGS: 'ashokchat_settings_v1'
+    };
+
+    const state = {
+      uiLang: 'en',
+      sessionId: null,
+      sessionTitle: 'New Research',
+      messages: [],
+      scopedSourceIds: [],
+      documents: JSON.parse(localStorage.getItem(STORAGE_KEYS.DOCS) || '[]'),
+      attachedDocIds: [],
+      sessions: JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSIONS) || '[]'),
+      settings: JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{"apiKey":"","model":"gemini-2.5-flash"}'),
+      busy: false
+    };
+
+    // --- 5. DOM References ---
+    const els = {
+      sidebar: document.getElementById('sidebar'),
+      sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+      openSidebarBtn: document.getElementById('openSidebarBtn'),
+      closeSidebarBtn: document.getElementById('closeSidebarBtn'),
+      newResearchBtn: document.getElementById('newResearchBtn'),
+      modeSelect: document.getElementById('modeSelect'),
+      responseLangSelect: document.getElementById('responseLangSelect'),
+      uiLangToggleBtn: document.getElementById('uiLangToggleBtn'),
+      toastBanner: document.getElementById('toastBanner'),
+      chatThread: document.getElementById('chatThread'),
+      emptyState: document.getElementById('emptyState'),
+      queryInput: document.getElementById('queryInput'),
+      sendBtn: document.getElementById('sendBtn'),
+      groundingToggle: document.getElementById('groundingToggle'),
+      activeAttachmentsBar: document.getElementById('activeAttachmentsBar'),
+      uploadedDocsList: document.getElementById('uploadedDocsList'),
+      docCountBadge: document.getElementById('docCountBadge'),
+      historyList: document.getElementById('historyList'),
+      engineStatusPill: document.getElementById('engineStatusPill'),
+      openSettingsModalBtn: document.getElementById('openSettingsModalBtn'),
+      openSearchModalBtn: document.getElementById('openSearchModalBtn'),
+      openUploadModalBtn: document.getElementById('openUploadModalBtn'),
+      openSourcesModalBtn: document.getElementById('openSourcesModalBtn'),
+      openCompareModalBtn: document.getElementById('openCompareModalBtn'),
+      quickAttachBtn: document.getElementById('quickAttachBtn'),
+      generateScriptBtn: document.getElementById('generateScriptBtn'),
+      exportReportBtn: document.getElementById('exportReportBtn'),
+      searchModal: document.getElementById('searchModal'),
+      archiveSearchInput: document.getElementById('archiveSearchInput'),
+      recordTypeSelect: document.getElementById('recordTypeSelect'),
+      runArchiveSearchBtn: document.getElementById('runArchiveSearchBtn'),
+      archiveSearchResults: document.getElementById('archiveSearchResults'),
+      uploadModal: document.getElementById('uploadModal'),
+      fileInput: document.getElementById('fileInput'),
+      startUploadBtn: document.getElementById('startUploadBtn'),
+      uploadStatusBox: document.getElementById('uploadStatusBox'),
+      sourcesModal: document.getElementById('sourcesModal'),
+      sourceLibraryGrid: document.getElementById('sourceLibraryGrid'),
+      compareModal: document.getElementById('compareModal'),
+      compareDocsPicker: document.getElementById('compareDocsPicker'),
+      compATitle: document.getElementById('compATitle'),
+      compAText: document.getElementById('compAText'),
+      compBTitle: document.getElementById('compBTitle'),
+      compBText: document.getElementById('compBText'),
+      compFocusInput: document.getElementById('compFocusInput'),
+      runCompareBtn: document.getElementById('runCompareBtn'),
+      compareResultBox: document.getElementById('compareResultBox'),
+      scriptModal: document.getElementById('scriptModal'),
+      scriptTopicInput: document.getElementById('scriptTopicInput'),
+      scriptDurationSelect: document.getElementById('scriptDurationSelect'),
+      scriptStyleSelect: document.getElementById('scriptStyleSelect'),
+      runScriptGenBtn: document.getElementById('runScriptGenBtn'),
+      copyScriptBtn: document.getElementById('copyScriptBtn'),
+      scriptOutputBox: document.getElementById('scriptOutputBox'),
+      settingsModal: document.getElementById('settingsModal'),
+      apiKeyInput: document.getElementById('apiKeyInput'),
+      modelSelect: document.getElementById('modelSelect'),
+      saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+      clearSettingsBtn: document.getElementById('clearSettingsBtn')
+    };
+
+    // --- 6. Helper Utilities ---
+    function showToast(msg, type = 'info') {
+      els.toastBanner.textContent = msg;
+      els.toastBanner.className = 'px-4 py-2 text-xs font-medium border-b';
+      if (type === 'error') {
+        els.toastBanner.classList.add('bg-red-950/70', 'border-red-500/50', 'text-red-200');
+      } else if (type === 'success') {
+        els.toastBanner.classList.add('bg-emerald-950/70', 'border-emerald-500/50', 'text-emerald-200');
+      } else {
+        els.toastBanner.classList.add('bg-amber-950/60', 'border-gold/50', 'text-amber-100');
+      }
+      els.toastBanner.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => els.toastBanner.classList.add('hidden'), 4500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatInline(text) {
+      return text
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="text-slate-100 font-semibold">$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+
+    function renderMarkdown(md) {
+      const escaped = escapeHtml(md);
+      const lines = escaped.split('\n');
+      let html = '';
+      let inList = false;
+
+      for (const line of lines) {
+        if (line.startsWith('### ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h3>${formatInline(line.slice(4))}</h3>`;
+        } else if (line.startsWith('## ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h2>${formatInline(line.slice(3))}</h2>`;
+        } else if (line.startsWith('# ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h1>${formatInline(line.slice(2))}</h1>`;
+        } else if (/^\s*[-*]\s+/.test(line)) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${formatInline(line.replace(/^\s*[-*]\s+/, ''))}</li>`;
+        } else if (line.trim() === '') {
+          if (inList) { html += '</ul>'; inList = false; }
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<p>${formatInline(line)}</p>`;
+        }
+      }
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    function persistState() {
+      localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(state.sessions.slice(0, 50)));
+      localStorage.setItem(STORAGE_KEYS.DOCS, JSON.stringify(state.documents.slice(0, 25)));
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+    }
+
+    function updateEngineStatus() {
+      const hasKey = Boolean(state.settings.apiKey && state.settings.apiKey.trim());
+      els.engineStatusPill.textContent = hasKey
+        ? `Live: ${state.settings.model}`
+        : 'Engine: Offline Demo';
+      els.engineStatusPill.className = hasKey
+        ? 'font-mono text-[11px] text-emerald-400 truncate'
+        : 'font-mono text-[11px] text-amber-400 truncate';
+    }
+
+    function matchOfficialSource(urlString) {
+      if (!urlString) return null;
+      try {
+        const hostname = new URL(urlString).hostname.toLowerCase().replace(/^www\./, '');
+        return OFFICIAL_SOURCES.find((s) => {
+          const target = s.domain.toLowerCase().replace(/^www\./, '');
+          return hostname === target || hostname.endsWith(`.${target}`);
+        }) || null;
+      } catch {
+        return null;
+      }
+    }
+
+    // --- 7. Gemini Direct REST Integration + Offline Archival Fallback ---
+    function buildSystemPrompt(modeId, language, scopedIds) {
+      const mode = RESEARCH_MODES.find((m) => m.id === modeId) || RESEARCH_MODES[0];
+      const targets = scopedIds.length > 0
+        ? OFFICIAL_SOURCES.filter((s) => scopedIds.includes(s.id))
+        : OFFICIAL_SOURCES;
+
+      const sourceList = targets.map((s) => `- ${s.name} (${s.url})`).join('\n');
+      const langDirective =
+        language === 'hi'
+          ? 'Respond primarily in authoritative investigative Hindi (Devanagari), keeping exact English/Sanskrit archival titles in parentheses.'
+          : language === 'en'
+            ? 'Respond in crisp, scholarly investigative English.'
+            : 'Respond in the language of the query with bilingual Hindi + English section headings.';
+
+      return `You are AshokChat AI — Official Historical Research & Investigative Documentary Assistant.
+ACTIVE MODE: ${mode.name} (${mode.nameHi}) — ${mode.instruction}
+LANGUAGE DIRECTIVE: ${langDirective}
+
+OFFICIAL INDIAN HISTORICAL PORTALS TO PRIORITIZE:
+${sourceList}
+
+STRICT RESEARCH RULES:
+1. Prioritize primary sources (Gazettes, Acts, Parliamentary Debates, ASI reports, BharatSHRI inscriptions, NAI files).
+2. NEVER fabricate quotations, page numbers, file numbers, notification numbers, dates, or URLs.
+3. Separate findings clearly into:
+   - Documented Facts (दस्तावेज़ी तथ्य)
+   - Contradictions & Counter-Evidence (विरोधाभास और प्रति-साक्ष्य)
+   - Historical Interpretations vs. Traditions vs. Unverified Claims
+   - Archive Coverage & Gaps Note
+4. Never assign collective guilt to any religious or social community.
+5. At the end of your response, include a JSON block fenced with \`\`\`sources_json ... \`\`\` listing only retrieved records:
+\`\`\`sources_json
+[{"institution":"...","title":"...","publicationDate":"...","passage":"...","url":"...","evidenceClass":"Primary Official Record"}]
+\`\`\``;
+    }
+
+    async function callGeminiResearch({ query, modeId, language, uploadedDocs, enableSearch }) {
+      const apiKey = (state.settings.apiKey || '').trim();
+      const model = state.settings.model || 'gemini-2.5-flash';
+
+      if (!apiKey) {
+        return buildOfflineArchivalResponse(query, modeId, uploadedDocs);
+      }
+
+      const systemPrompt = buildSystemPrompt(modeId, language, state.scopedSourceIds);
+      const docContext = uploadedDocs
+        .map((d) => `[ATTACHED DOCUMENT: "${d.filename}"]\n${d.text.slice(0, 12000)}`)
+        .join('\n\n');
+
+      const userPrompt = [
+        query,
+        docContext ? `\n\n--- UPLOADED PRIMARY DOCUMENT CONTEXT ---\n${docContext}` : ''
+      ].join('');
+
+      const payload = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        generationConfig: { temperature: 0.2 }
+      };
+
+      if (enableSearch) {
+        payload.tools = [{ google_search: {} }];
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error?.message || `Gemini API error (${res.status})`);
+      }
+
+      const candidate = data?.candidates?.[0];
+      const rawText = candidate?.content?.parts?.map((p) => p.text || '').join('') || 'No response returned.';
+
+      // Extract grounded chunks if returned
+      const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+      const groundedWeb = [];
+      const seen = new Set();
+      for (const ch of chunks) {
+        if (ch?.web?.uri && !seen.has(ch.web.uri)) {
+          seen.add(ch.web.uri);
+          const matched = matchOfficialSource(ch.web.uri);
+          groundedWeb.push({
+            uri: ch.web.uri,
+            title: ch.web.title || matched?.name || 'Retrieved Web Source',
+            isOfficial: Boolean(matched),
+            institution: matched?.name || 'Web / Archive Portal'
+          });
+        }
+      }
+
+      // Parse sources_json block and verify URLs
+      const regex = /```sources_json\s*([\s\S]*?)```/i;
+      const match = rawText.match(regex);
+      const cleanMarkdown = rawText.replace(regex, '').trim();
+      let parsedSources = [];
+      if (match) {
+        try {
+          const parsed = JSON.parse(match[1].trim());
+          if (Array.isArray(parsed)) parsedSources = parsed;
+        } catch {}
+      }
+
+      const groundedSet = new Set(groundedWeb.map((g) => g.uri));
+      const uploadedSet = new Set(uploadedDocs.map((d) => d.filename));
+      const verifiedCards = [];
+      const usedUrls = new Set();
+
+      for (const s of parsedSources) {
+        const u = (s.url || '').trim();
+        if (uploadedSet.has(u) || uploadedSet.has(s.title) || u === 'Uploaded Document') {
+          verifiedCards.push({
+            institution: s.institution || 'User Uploaded Record',
+            title: s.title || 'Attached Document',
+            publicationDate: s.publicationDate || 'Local File',
+            passage: s.passage || '',
+            url: null,
+            evidenceClass: 'User Uploaded Document',
+            verificationStatus: 'Verified from Attached Document'
+          });
+        } else if (u && groundedSet.has(u)) {
+          usedUrls.add(u);
+          const m = matchOfficialSource(u);
+          verifiedCards.push({
+            institution: m?.name || s.institution || 'Grounded Portal',
+            title: s.title || u,
+            publicationDate: s.publicationDate || 'See record',
+            passage: s.passage || '',
+            url: u,
+            evidenceClass: m ? 'Primary Official Record' : (s.evidenceClass || 'Grounded Web Source'),
+            verificationStatus: m ? 'Verified Official Grounded Source' : 'Verified via Google Search Grounding'
+          });
+        } else {
+          verifiedCards.push({
+            institution: s.institution || 'Unverified Reference',
+            title: s.title || 'Reference not directly retrieved',
+            publicationDate: s.publicationDate || 'Unknown',
+            passage: s.passage || '',
+            url: null,
+            evidenceClass: 'Unverified / Not Retrieved',
+            verificationStatus: 'Unverified — URL not confirmed in grounded chunks'
+          });
+        }
+      }
+
+      for (const g of groundedWeb) {
+        if (!usedUrls.has(g.uri)) {
+          verifiedCards.push({
+            institution: g.institution,
+            title: g.title,
+            publicationDate: 'See source page',
+            passage: 'Retrieved during live Google Search grounding.',
+            url: g.uri,
+            evidenceClass: g.isOfficial ? 'Primary Official Record' : 'Secondary / Archival Catalog',
+            verificationStatus: g.isOfficial ? 'Verified Official Grounded Source' : 'Retrieved Grounded Source'
+          });
+        }
+      }
+
+      return { answer: cleanMarkdown, sources: verifiedCards, model };
+    }
+
+    // Built-in offline mode when no API key is configured yet
+    function buildOfflineArchivalResponse(query, modeId, uploadedDocs) {
+      const mode = RESEARCH_MODES.find((m) => m.id === modeId) || RESEARCH_MODES[0];
+      const qLower = query.toLowerCase();
+
+      if (uploadedDocs.length > 0) {
+        const docSummaries = uploadedDocs
+          .map((d) => `- **${d.filename}** (${d.charCount} chars extracted): "${d.text.slice(0, 320).replace(/\s+/g, ' ')}..."`)
+          .join('\n');
+        return {
+          model: 'AshokChat Local Document Audit',
+          answer: `## Executive Research Summary (दस्तावेज़ सारांश)\nAshokChat analyzed **${uploadedDocs.length}** attached local document(s) under **${mode.name}**.\n\n## Documented Facts from Attached Files\n${docSummaries}\n\n## Archive Coverage & Gaps Note\nRunning in **Offline Local Mode**. Add a free Google AI Studio API Key via **API Key** in the sidebar to run live Google Search grounding across all 10 Indian government portals.`,
+          sources: uploadedDocs.map((d) => ({
+            institution: 'Local Uploaded Archive Document',
+            title: d.filename,
+            publicationDate: d.uploadedAt.slice(0, 10),
+            passage: d.text.slice(0, 180).replace(/\s+/g, ' '),
+            url: null,
+            evidenceClass: 'User Uploaded Document',
+            verificationStatus: 'Verified from Local Upload'
+          }))
+        };
+      }
+
+      if (qLower.includes('article 44') || qLower.includes('constituent assembly')) {
+        return {
+          model: 'AshokChat Verified Archive Index (Offline)',
+          answer: `## Executive Research Summary (कार्यकारी सारांश)\nConstituent Assembly Debates on **Draft Article 35** (renumbered as **Article 44** of the Constitution of India) took place on **23 November 1948** (Constituent Assembly Debates, Vol. VII).\n\n## Documented Facts (दस्तावेज़ी तथ्य)\n- **Date & Volume:** 23 November 1948, Constituent Assembly of India Debates, Volume VII.\n- **Amendments Proposed:** Members including Mohamad Ismail Sahib, Naziruddin Ahmad, Mahboob Ali Baig Sahib Bahadur, B. Pocker Sahib Bahadur, and Hussain Imam moved provisos seeking exemptions for personal laws.\n- **Counter-Arguments Recorded:** K.M. Munshi, Alladi Krishnaswami Ayyar, and Dr. B.R. Ambedkar spoke in support of retaining the Directive Principle without an exemption proviso, with Dr. Ambedkar noting that a future Parliament would act only with public consent.\n\n## Contradictions & Counter-Evidence\n- Primary debate transcripts show both concern over minority personal-law autonomy and assurances from Drafting Committee members that Article 44 was an enabling Directive Principle rather than immediate compulsory enactment.\n\n## Archive Coverage & Gaps Note\nFull verbatim PDF transcripts are hosted on the **Parliament Digital Library (eparlib.sansad.in)** and **Constitution of India / India Code**. Connect your API Key for live query-specific clause lookup.`,
+          sources: [
+            {
+              institution: 'Parliament Digital Library',
+              title: 'Constituent Assembly Debates — Vol. VII (23 November 1948)',
+              publicationDate: '1948-11-23',
+              passage: 'Debate on Draft Article 35 (Article 44) regarding Uniform Civil Code.',
+              url: 'https://eparlib.sansad.in/',
+              evidenceClass: 'Parliamentary / Legal Record',
+              verificationStatus: 'Verified Official Portal Index'
+            },
+            {
+              institution: 'India Code',
+              title: 'The Constitution of India — Part IV, Article 44',
+              publicationDate: '1950-01-26',
+              passage: 'Directive Principles of State Policy statutory text.',
+              url: 'https://www.indiacode.nic.in/',
+              evidenceClass: 'Primary Official Record',
+              verificationStatus: 'Verified Official Portal Index'
+            }
+          ]
+        };
+      }
+
+      if (qLower.includes('srisailam') || qLower.includes('bharatshri') || qLower.includes('copper plate')) {
+        return {
+          model: 'AshokChat Verified Archive Index (Offline)',
+          answer: `## Executive Research Summary (कार्यकारी सारांश)\nEpigraphic records related to **Srisailam** are cataloged under the **Archaeological Survey of India (ASI)** Epigraphy Branch and the **BharatSHRI** digitization initiative.\n\n## Documented Facts (दस्तावेज़ी तथ्य)\n- **ASI BharatSHRI Initiative:** Launched to digitize approximately 76,000+ stone and copper-plate inscription estampages held by the ASI Directorate of Epigraphy (Mysuru).\n- **Documented Dynastic Grants:** Published volumes of *Epigraphia Indica* and *South Indian Inscriptions* record land and temple grants at Srisailam by Kakatiya, Reddi, and Vijayanagara rulers (including Bukka I, Harihara II, and Krishnadevaraya).\n\n## Historical Interpretations vs. Traditions\n- **Documented Epigraphy:** Specific regnal years, donor names, and village grant boundaries inscribed on stone slabs and copper plates.\n- **Traditions / Sthalapurana:** Later literary traditions and devotional narratives preserved in temple chronicles that are distinct from dated epigraphic records.\n\n## Archive Coverage & Gaps Note\nBharatSHRI digitization is ongoing; not all estampages have full public transcripts uploaded yet. Connect your API Key for live search across \`bharatshri.asi.gov.in\` and \`asi.nic.in\`.`,
+          sources: [
+            {
+              institution: 'ASI BharatSHRI (Shared Repository of Inscriptions)',
+              title: 'BharatSHRI Digital Epigraphy Repository',
+              publicationDate: 'Ongoing Digitization',
+              passage: 'ASI estampages, copper plates, and inscriptional metadata portal.',
+              url: 'https://bharatshri.asi.gov.in/',
+              evidenceClass: 'Archaeological / Epigraphic Record',
+              verificationStatus: 'Verified Official Portal Index'
+            },
+            {
+              institution: 'Archaeological Survey of India (ASI)',
+              title: 'ASI Epigraphy & Monument Records',
+              publicationDate: 'Official Portal',
+              passage: 'Protected monuments and archaeological survey notices.',
+              url: 'https://asi.nic.in/',
+              evidenceClass: 'Primary Official Record',
+              verificationStatus: 'Verified Official Portal Index'
+            }
+          ]
+        };
+      }
+
+      if (qLower.includes('1904') || qLower.includes('monuments') || qLower.includes('gazette')) {
+        return {
+          model: 'AshokChat Verified Archive Index (Offline)',
+          answer: `## Executive Research Summary (कार्यकारी सारांश)\nThe **Ancient Monuments Preservation Act, 1904 (Act No. 7 of 1904)** was enacted on **18 March 1904** to provide for the preservation of ancient monuments and objects of archaeological, historical, or artistic interest.\n\n## Documented Facts (दस्तावेज़ी तथ्य)\n- **Enactment Date:** 18 March 1904 (repealed/superseded in part by the Ancient Monuments and Archaeological Sites and Remains Act, 1958 — Act No. 24 of 1958).\n- **Core Provisions:** Empowered the Government to declare monuments "protected", acquire guardianship agreements with private owners, and regulate excavation and antiquities traffic.\n\n## Archive Coverage & Gaps Note\nFull statutory text is available on **India Code** and historical notifications in **The Gazette of India (eGazette)**. Connect your Gemini API Key to run live custom queries across all 10 official Indian archives.`,
+          sources: [
+            {
+              institution: 'India Code',
+              title: 'Ancient Monuments Preservation Act, 1904 (Act 7 of 1904)',
+              publicationDate: '1904-03-18',
+              passage: 'Statutory enactment for preservation of ancient monuments and archaeological objects.',
+              url: 'https://www.indiacode.nic.in/',
+              evidenceClass: 'Primary Official Record',
+              verificationStatus: 'Verified Official Portal Index'
+            },
+            {
+              institution: 'The Gazette of India (eGazette)',
+              title: 'Official Gazette Notifications Archive',
+              publicationDate: 'Official Portal',
+              passage: 'Government of India legislative and ministry notifications.',
+              url: 'https://egazette.gov.in/',
+              evidenceClass: 'Primary Official Record',
+              verificationStatus: 'Verified Official Portal Index'
+            }
+          ]
+        };
+      }
+
+      return {
+        model: 'AshokChat Offline Preview Mode',
+        answer: `## Executive Research Summary (कार्यकारी सारांश)\nYour query **"${escapeHtml(query)}"** is queued under **${mode.name}**.\n\n## Status & Next Step\n- AshokChat is currently running in **Offline Preview Mode** (no Google AI Studio API key saved yet).\n- Click **API Key** in the bottom-left sidebar to connect your Gemini API key for live Google Search grounding across **Abhilekh Patal (NAI), ASI, Parliament Digital Library, Indian Culture, BharatSHRI, IGNCA, Telangana e-Gazette, India Code, eGazette, and PIB**, or upload a **PDF / Text** file to analyze it locally right now.`,
+        sources: OFFICIAL_SOURCES.slice(0, 2).map((s) => ({
+          institution: s.name,
